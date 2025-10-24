@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How zzTakeoff Works for Nostra Homes</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --border-color: #ccc;
+      --border-divider-color: #dfdfdf;
+      --border-lighter-color: #ededed;
+      --border-darker-color: #b3b3b3;
+      --border-radius: 5px;
+      --panel-border-radius: 8px;
+      --background-color: #ffffff;
+      --background-gray: #f5f6fa;
+      --background-header: #f1f2f7;
+      --background-contrast-color: #f7f8fb;
+      --text-color: #555;
+      --text-color-faded: #717989;
+      --text-color-dark: #12151d;
+      --text-color-light: #9aa2b3;
+      --accent: #008aee;
+      --accent-dark: #0279cf;
+      --accent-muted: #024a91;
+      --accent-soft: #eaf3ff;
+      --badge-color: #fd3b31;
+      --surface-shadow: 0 26px 70px rgba(17, 23, 37, 0.08);
+      --card-shadow: 0 18px 48px rgba(22, 30, 53, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      color: var(--text-color);
+      min-height: 100vh;
+      background: var(--background-gray);
+      line-height: 1.55;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 138, 238, 0.18), transparent 55%),
+        radial-gradient(circle at 82% 6%, rgba(253, 59, 49, 0.14), transparent 58%),
+        linear-gradient(180deg, #ffffff 0%, #f2f5fb 34%, #eef1f7 100%);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-dark);
+    }
+
+    .page-wrap {
+      width: min(1080px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 84px 0 120px;
+    }
+
+    header {
+      position: relative;
+      padding: 64px;
+      border-radius: 36px;
+      background: linear-gradient(130deg, #ffffff 0%, #f8faff 100%);
+      border: 1px solid var(--border-lighter-color);
+      box-shadow: var(--surface-shadow);
+      overflow: hidden;
+    }
+
+    header::before,
+    header::after {
+      content: '';
+      position: absolute;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    header::before {
+      width: 320px;
+      height: 320px;
+      top: -150px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(0, 138, 238, 0.18), transparent 70%);
+      filter: blur(2px);
+    }
+
+    header::after {
+      width: 60%;
+      height: 140%;
+      right: -22%;
+      bottom: -38%;
+      background: radial-gradient(circle, rgba(0, 138, 238, 0.12), transparent 75%);
+    }
+
+    .intro {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 32px;
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--badge-color);
+      padding: 10px 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(253, 59, 49, 0.32);
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 28px rgba(17, 23, 37, 0.08);
+    }
+
+    .brand img {
+      height: 40px;
+      width: auto;
+    }
+
+    .brand-divider {
+      font-size: 1.4rem;
+      color: var(--border-darker-color);
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.6rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--text-color-dark);
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--accent-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .hero-copy {
+      margin: 0;
+      font-size: 1.08rem;
+      max-width: 640px;
+      color: var(--text-color-faded);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .cta-primary,
+    .cta-secondary {
+      padding: 16px 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .cta-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(0, 138, 238, 0.28);
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      background: var(--accent-dark);
+      box-shadow: 0 20px 48px rgba(0, 138, 238, 0.32);
+    }
+
+    .cta-secondary {
+      background: var(--background-gray);
+      color: var(--text-color);
+      border: 1px solid var(--border-divider-color);
+    }
+
+    .cta-secondary:hover {
+      transform: translateY(-2px);
+      background: var(--background-contrast-color);
+      color: var(--accent-muted);
+      border-color: rgba(0, 138, 238, 0.22);
+    }
+
+    section {
+      margin-top: 76px;
+      border-radius: 32px;
+      padding: 52px 56px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8f9fc 100%);
+      border: 1px solid var(--border-lighter-color);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 138, 238, 0.08), transparent 65%);
+      pointer-events: none;
+    }
+
+    section h2 {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      margin: 0 0 18px;
+      color: var(--text-color-dark);
+    }
+
+    section > p {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 32px;
+      color: var(--text-color-faded);
+      font-size: 1.05rem;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+
+    .challenge-highlight {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 12px;
+      padding: 22px 26px;
+      border-radius: 22px;
+      background: rgba(0, 138, 238, 0.08);
+      border: 1px solid rgba(0, 138, 238, 0.22);
+      color: var(--accent-muted);
+      font-weight: 500;
+    }
+
+    .feature-grid,
+    .process,
+    .results-table {
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-grid {
+      display: grid;
+      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .card {
+      background: var(--background-color);
+      border-radius: 24px;
+      padding: 32px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 12px 28px rgba(22, 30, 53, 0.08);
+      display: grid;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 138, 238, 0.32);
+      box-shadow: 0 18px 48px rgba(22, 30, 53, 0.12);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.26rem;
+      color: var(--text-color-dark);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .process {
+      display: grid;
+      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .process-step {
+      background: var(--background-gray);
+      border: 1px solid var(--border-divider-color);
+      border-radius: 24px;
+      padding: 32px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 12px 28px rgba(35, 43, 67, 0.07);
+    }
+
+    .process-step strong {
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-muted);
+    }
+
+    .process-step h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--text-color-dark);
+    }
+
+    .process-step p {
+      margin: 0;
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .benefit-note {
+      position: relative;
+      z-index: 1;
+      margin: 36px 0 0;
+      padding: 22px 26px;
+      border-radius: 22px;
+      background: rgba(0, 138, 238, 0.08);
+      border: 1px solid rgba(0, 138, 238, 0.22);
+      color: var(--accent-muted);
+      font-weight: 500;
+      display: grid;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .benefit-label {
+      margin: 0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(2, 74, 145, 0.12);
+      color: var(--accent-muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      justify-self: start;
+    }
+
+    .media-frame {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      margin: 32px 0 0;
+      border-radius: 24px;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-lighter-color);
+      box-shadow: 0 18px 40px rgba(15, 30, 60, 0.1);
+    }
+
+    .media-frame figcaption {
+      margin-top: auto;
+      padding-top: 16px;
+      color: var(--text-color-faded);
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .media-frame video,
+    .media-frame img {
+      display: block;
+      width: 100%;
+      border-radius: 18px;
+      flex-shrink: 0;
+    }
+
+    .media-frame.video-frame video {
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .media-frame.video-frame {
+      display: flex;
+      flex-direction: column;
+      margin-top: 36px;
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: 0 24px 60px rgba(5, 35, 78, 0.18);
+      overflow: hidden;
+      border-radius: 28px;
+    }
+
+    .media-frame.video-frame video {
+      border-radius: 0;
+    }
+
+    .hero-video video {
+      height: 650px;
+      object-fit: cover;
+    }
+
+    .media-frame.video-frame figcaption {
+      margin-top: auto;
+      text-align: left;
+      background: #ffffff;
+      padding: 16px 26px 22px;
+      color: var(--text-color);
+      border-top: 1px solid var(--border-lighter-color);
+    }
+
+    .media-frame-wide {
+      margin-top: 36px;
+    }
+
+    .media-grid {
+      margin-top: 32px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .results-table {
+      border-radius: 26px;
+      border: 1px solid var(--border-lighter-color);
+      background: var(--background-color);
+      box-shadow: 0 16px 42px rgba(22, 30, 53, 0.08);
+      overflow: hidden;
+    }
+
+    .results-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+    }
+
+    .results-table thead {
+      background: var(--accent-soft);
+    }
+
+    .results-table th,
+    .results-table td {
+      padding: 18px 24px;
+      text-align: left;
+    }
+
+    .results-table th {
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-muted);
+      border-bottom: 1px solid rgba(0, 138, 238, 0.18);
+    }
+
+    .results-table tbody tr:not(:last-child) td {
+      border-bottom: 1px solid var(--border-divider-color);
+    }
+
+    .results-table tbody td.metric {
+      font-weight: 600;
+      color: var(--text-color-dark);
+    }
+
+    .results-table tbody td.zzt {
+      color: #0a7ef1;
+      font-weight: 600;
+    }
+
+    .cta-section {
+      text-align: left;
+      background: linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%);
+      border: 1px solid rgba(0, 138, 238, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 138, 238, 0.18);
+    }
+
+    .cta-section::before {
+      display: none;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      align-items: start;
+    }
+
+    .cta-text {
+      display: grid;
+      gap: 22px;
+    }
+
+    .cta-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cta-points li {
+      position: relative;
+      padding-left: 26px;
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .cta-points li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 138, 238, 0.3);
+    }
+
+    .cta-text .cta-row {
+      margin-top: 0;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      color: var(--accent-muted);
+    }
+
+    .contact-links span {
+      color: rgba(2, 74, 145, 0.4);
+    }
+
+    .contact-links a {
+      color: var(--accent-muted);
+    }
+
+    footer {
+      margin-top: 72px;
+      text-align: center;
+      color: var(--text-color-light);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 960px) {
+      header {
+        padding: 48px 40px;
+      }
+
+      section {
+        padding: 44px 36px;
+      }
+
+      .benefit-note {
+        margin: 32px 0 0;
+        padding: 22px 24px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-wrap {
+        width: calc(100% - 32px);
+        padding: 72px 0 96px;
+      }
+
+      .brand-lockup {
+        justify-content: center;
+      }
+
+      .cta-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .cta-primary,
+      .cta-secondary {
+        width: 100%;
+      }
+
+      .cta-content {
+        grid-template-columns: 1fr;
+      }
+
+      .benefit-note {
+        margin: 28px 0 0;
+        padding: 22px;
+      }
+    }
+
+    @media print {
+      .cta-row {
+        display: none !important;
+      }
+      header {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header>
+      <div class="intro">
+        <span class="badge">Nostra Homes × zzTakeoff Partnership</span>
+        <div class="brand-lockup">
+          <div class="brand brand-zztakeoff">
+            <img src="https://d2t5nuahib5yds.cloudfront.net/public/svg/zztakeoff-logo-black.svg?v10"
+              alt="zzTakeoff logo">
+          </div>
+          <span class="brand-divider" aria-hidden="true">×</span>
+          <div class="brand brand-nostra">
+            <img src="https://nostrahomes.com.au/assets/images/Nostra_BLK_Logo.png"
+              alt="Nostra Homes logo">
+          </div>
+        </div>
+        <h1>How zzTakeoff Works for Nostra Homes</h1>
+        <p class="tagline">Connecting Estimating and Sales in Real Time.</p>
+        <p class="hero-copy">
+          Align every stage of your estimating and sales pipeline with a single, browser-based workspace
+          that keeps Nostra Homes teams, data, and clients perfectly in sync.
+        </p>
+        <div class="cta-row">
+          <a class="cta-primary" href="https://www.zztakeoff.com/signup" target="_blank" rel="noopener">
+            Start a Free Trial
+          </a>
+          <a class="cta-secondary" href="https://www.zztakeoff.com" target="_blank" rel="noopener">
+            Learn More
+          </a>
+        </div>
+        <figure class="media-frame video-frame media-frame-wide hero-video">
+          <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/multi-user-collaboration-thumbnail.png"
+            src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/multi-user-collaboration-video.mp4" autoplay loop muted
+            playsinline preload="metadata" aria-label="zzTakeoff multi-user collaboration demo video">
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            Watch Nostra Homes estimators and sales collaborate live inside zzTakeoff whenever project details change.
+          </figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section>
+      <h2>The Challenge</h2>
+      <p>
+        Nostra Homes is moving towards a leaner, more connected workflow. With traditional estimating tools
+        retired, teams need a unified, cloud-based solution that brings sales, estimating, and management
+        together without friction or rework.
+      </p>
+      <div class="challenge-highlight">
+        <span>Goal: unify estimating, sales, and leadership around live project data.</span>
+        <span>Need: replace legacy desktop software with a secure, collaborative browser experience.</span>
+      </div>
+      <figure class="media-frame">
+        <img src="https://nostrahomes.com.au/uploads/cms/17164313264ze9374810i9mwi41vfj7fp9i3fges.png"
+          alt="Nostra Homes estimating and sales leads reviewing takeoff data on shared screens in a project room" loading="lazy">
+        <figcaption>
+          Nostra Homes estimating and sales leaders aligning on cost and design decisions with shared, real-time plans.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>zzTakeoff Solution Overview</h2>
+      <p>
+        zzTakeoff provides a single, cloud-based environment for digital takeoff and estimation—designed by
+        the original creators of PlanSwift. It&rsquo;s simple to deploy, easy to learn, and powerful enough for
+        enterprise-wide collaboration across Nostra Homes projects.
+      </p>
+      <div class="feature-grid advantage-grid">
+        <div class="card">
+          <h3>100% browser-based</h3>
+          <p>No installs or VPN required—teams launch projects securely from any device.</p>
+        </div>
+        <div class="card">
+          <h3>Real-time collaboration</h3>
+          <p>Estimators, sales, and management work on the same drawings without version chaos.</p>
+        </div>
+        <div class="card">
+          <h3>AI-assisted accuracy</h3>
+          <p>Automations handle scaling, naming, and repetitive tasks so teams stay focused on value.</p>
+        </div>
+        <div class="card">
+          <h3>Guided migration</h3>
+          <p>Use built-in import tools for PlanSwift or Bluebeam, with zzTakeoff experts on hand for complex templates.</p>
+        </div>
+        <div class="card">
+          <h3>Easy takeoff tools</h3>
+          <p>Intuitive tools designed for speed and accuracy. Measure areas, lengths, and counts with precision using smart measurement tools.</p>
+        </div>
+        <div class="card">
+          <h3>Community driven</h3>
+          <p>Join builders shaping zzTakeoff through shared knowledge, feature ideas, and proven practices that strengthen every Nostra Homes project.</p>
+        </div>
+      </div>
+      <div class="media-grid">
+        <figure class="media-frame video-frame">
+          <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/easy-takeoff-tools-thumbnail.png"
+            src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/easy-takeoff-tools-video.mp4" autoplay loop muted
+            playsinline preload="metadata" aria-label="zzTakeoff dashboard and tool overview video">
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            Explore the same zzTakeoff dashboard Nostra Homes users deploy to manage communities from tender to build.
+          </figcaption>
+        </figure>
+        <figure class="media-frame">
+          <img src="https://nostrahomes.com.au/uploads/cms/17373509463kcawb2roh589avob48s8lrej1u9d6.jpg"
+            alt="Workflow diagram showing connected construction teams" loading="lazy">
+          <figcaption>
+            Visualise how Nostra Homes&rsquo; sales, estimating, and construction teams plug into one secure cloud workspace.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Estimating Workflow</h2>
+      <p>
+        Streamline Nostra Homes&rsquo; estimating operations with automated steps and connected teams that keep every
+        project moving forward.
+      </p>
+      <div class="process">
+        <div class="process-step">
+          <strong>Step 1</strong>
+          <h3>Upload &amp; auto-organise</h3>
+          <p>
+            Upload drawings and let zzTakeoff automatically organise, scale, and classify every sheet the
+            moment it lands in the cloud.
+          </p>
+        </div>
+        <div class="process-step">
+          <strong>Step 2</strong>
+          <h3>Apply templates</h3>
+          <p>
+            Use Nostra Homes-specific templates and assemblies to ensure consistency across communities,
+            inclusions, and supplier pricing.
+          </p>
+        </div>
+        <div class="process-step">
+          <strong>Step 3</strong>
+          <h3>Collaborate live</h3>
+          <p>
+            Estimators work simultaneously with project and sales stakeholders—changes sync instantly for
+            zero duplication.
+          </p>
+        </div>
+        <div class="process-step">
+          <strong>Step 4</strong>
+          <h3>Export with confidence</h3>
+          <p>
+            Push quantities straight into Excel or cost databases, keeping finance and leadership aligned on
+            the latest figures.
+          </p>
+        </div>
+      </div>
+      <p class="benefit-note">
+        <span class="benefit-label">Benefit</span>
+        Estimates that once took days can now be completed collaboratively in hours.
+      </p>
+      <div class="media-grid">
+        <figure class="media-frame video-frame">
+          <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/auto-rename-thumbnail.png"
+            src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/auto-rename-page-video.mp4" autoplay loop muted
+            playsinline preload="metadata" aria-label="zzTakeoff automatic page renaming demo video">
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            See zzTakeoff recognise Nostra Homes sheet titles automatically so estimating setup stays consistent.
+          </figcaption>
+        </figure>
+        <figure class="media-frame video-frame">
+          <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/auto-scale-page-thumbnail.png"
+            src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/auto-scale-page-video.mp4" autoplay loop muted
+            playsinline preload="metadata" aria-label="zzTakeoff automatic scaling demo video">
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            Highlight a single dimension and zzTakeoff scales Nostra Homes drawings instantly for measurement accuracy.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sales Workflow</h2>
+      <p>
+        Equip Nostra Homes&rsquo; sales consultants with instant access to accurate plans and visuals—the same source
+        estimators trust.
+      </p>
+      <div class="process">
+        <div class="process-step">
+          <strong>Step 1</strong>
+          <h3>Access plans anywhere</h3>
+          <p>
+            Log in from the office, on site, or at home—plans, markups, and revisions are available the
+            moment they are published.
+          </p>
+        </div>
+        <div class="process-step">
+          <strong>Step 2</strong>
+          <h3>Collaborate with clients</h3>
+          <p>
+            Mark up drawings live with homebuyers; updates appear instantly for estimators to quantify and
+            price.
+          </p>
+        </div>
+        <div class="process-step">
+          <strong>Step 3</strong>
+          <h3>Sell visually</h3>
+          <p>
+            Use zzTakeoff as a rich visual aid—no Bluebeam required—so conversations stay focused on
+            options and outcomes.
+          </p>
+        </div>
+      </div>
+      <p class="benefit-note">
+        <span class="benefit-label">Benefit</span>
+        Communication between clients and sales stays accurate with real-time visual data.
+      </p>
+      <div class="media-grid">
+        <figure class="media-frame video-frame">
+          <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/takeoff-cutouts-thumbnail.png"
+            src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/takeoff-cutouts-video.mp4" autoplay loop muted
+            playsinline preload="metadata" aria-label="zzTakeoff live markup and annotation demo video">
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            Walk clients through changes while estimators capture every markup live—no more version chasing.
+          </figcaption>
+        </figure>
+        <figure class="media-frame">
+          <img
+            src="https://nostrahomes.com.au/uploads/displays/17261048250td6lhtkcogjbcjn7tpl529k8ghmti.jpg"
+            alt="Nostra Homes consultant reviewing digital floorplans with customers at a showroom laptop" loading="lazy">
+          <figcaption>
+            Nostra Homes consultants co-create floorplan options with homebuyers using zzTakeoff as their shared canvas.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>AI &amp; Automation in Action</h2>
+      <p>
+        Intelligent tools built into zzTakeoff reduce manual effort and preserve accuracy with every new
+        Nostra Homes community you launch.
+      </p>
+      <div class="feature-grid automation-grid">
+        <div class="card">
+          <h3>AI-assisted scaling</h3>
+          <p>
+            Highlight a known dimension and zzTakeoff scales the drawing automatically, eliminating guesswork
+            and rework.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Automatic page naming</h3>
+          <p>
+            Sheets are recognised and renamed intelligently so project folders stay organised from the first
+            upload.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Smart templates</h3>
+          <p>
+            Reuse assemblies, formulas, and structures—less manual repetition, fewer errors, and faster
+            onboarding for new staff.
+          </p>
+        </div>
+      </div>
+      <figure class="media-frame video-frame">
+        <video poster="https://d2t5nuahib5yds.cloudfront.net/public/png/auto-scale-page-thumbnail.png"
+          src="https://d2t5nuahib5yds.cloudfront.net/public/mp4/auto-scale-page-video.mp4" autoplay loop muted
+          playsinline preload="metadata" aria-label="zzTakeoff AI automation workflow video">
+          Your browser does not support the video tag.
+        </video>
+        <figcaption>
+          Watch AI automation remove manual steps so Nostra Homes teams pour time into customer experience, not admin.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Why Teams Switch</h2>
+      <p>
+        Compare zzTakeoff&rsquo;s measurable impact against the legacy tools Nostra Homes often encounters. The gains below reflect
+        results reported by current zzTakeoff customers who previously relied on PlanSwift and Bluebeam.
+      </p>
+      <div class="results-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col">Bluebeam</th>
+              <th scope="col">PlanSwift</th>
+              <th scope="col">zzTakeoff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="metric">Takeoff prep time</td>
+              <td>Baseline</td>
+              <td>Baseline</td>
+              <td class="zzt">Up to 60% faster (automation + templates)</td>
+            </tr>
+            <tr>
+              <td class="metric">Multi-team collaboration</td>
+              <td>Email markups &amp; exported PDFs</td>
+              <td>Single-user desktop session</td>
+              <td class="zzt">Real-time browser collaboration with presence</td>
+            </tr>
+            <tr>
+              <td class="metric">AI &amp; automation</td>
+              <td>Manual renaming &amp; scaling</td>
+              <td>Manual renaming &amp; scaling</td>
+              <td class="zzt">AI scaling, page naming, smart assemblies</td>
+            </tr>
+            <tr>
+              <td class="metric">Deployment &amp; access</td>
+              <td>Local installs, version control required</td>
+              <td>Windows desktop application</td>
+              <td class="zzt">100% browser-based, works anywhere instantly</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="cta-content">
+        <div class="cta-text">
+          <h2>Move Nostra Homes&rsquo; takeoff and sales into one live workspace.</h2>
+          <p>
+            Spin up a free trial to experience how zzTakeoff unifies estimating, sales, and leadership around
+            the same live project data.
+          </p>
+          <ul class="cta-points">
+            <li>Launch projects instantly—no desktop installs required.</li>
+            <li>Collaborate with estimators and sales in one browser tab.</li>
+            <li>Export quantities straight into the tools Nostra Homes already uses.</li>
+          </ul>
+          <div class="cta-row">
+            <a class="cta-primary" href="https://www.zztakeoff.com/signup" target="_blank" rel="noopener">
+              Start a Free Trial
+            </a>
+            <a class="cta-secondary" href="https://www.zztakeoff.com" target="_blank" rel="noopener">
+              Learn More
+            </a>
+          </div>
+          <div class="contact-links">
+            <a href="mailto:sales@zztakeoff.com">sales@zztakeoff.com</a>
+            <span>•</span>
+            <a href="https://www.zztakeoff.com" target="_blank" rel="noopener">www.zztakeoff.com</a>
+            <span>•</span>
+            <a href="https://nostrahomes.com.au" target="_blank" rel="noopener">nostrahomes.com.au</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © zzTakeoff — Connecting takeoff, estimating, and sales for Nostra Homes.
+    </footer>
+  </div>
+</body>
+</html>
